@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ShipShield Audit Report — Dungeon Forge (Demo)</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; background: #0b0e14; color: #eef2ff; margin: 0; padding: 36px 18px; line-height: 1.55; }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid #252f44; padding-bottom: 20px; margin-bottom: 24px; }
+  .score { background: #131823; border: 2px solid #ef4444; border-radius: 14px; padding: 14px 22px; text-align: center; }
+  .score .num { font-size: 2rem; font-weight: 800; color: #ef4444; }
+  .meta { color: #98a2b3; font-size: 0.92rem; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  .stat { background: #131823; border: 1px solid #252f44; border-radius: 10px; padding: 14px; text-align: center; }
+  .stat b { font-size: 1.4rem; display: block; }
+  .finding { background: #131823; border: 1px solid #252f44; border-left: 4px solid #38bdf8; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+  .finding.sev-critical { border-left-color: #ef4444; }
+  .finding.sev-high { border-left-color: #f97316; }
+  .finding.sev-medium { border-left-color: #eab308; }
+  .finding.sev-low { border-left-color: #38bdf8; }
+  .f-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .loc { margin-left: auto; font-family: monospace; color: #7dd3fc; font-size: 0.86rem; }
+  .pill { font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
+  .pill.critical { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .pill.high { background: rgba(249,115,22,0.2); color: #fdba74; }
+  .pill.medium { background: rgba(234,179,8,0.2); color: #fde047; }
+  .pill.low { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+  pre { background: #090c12; border: 1px solid #1e2638; border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-size: 0.86rem; color: #cbd5e1; }
+  p { margin: 6px 0; color: #d0d7e6; font-size: 0.93rem; }
+  footer { margin-top: 32px; color: #64748b; font-size: 0.82rem; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1 style="margin:0 0 6px;">ShipShield Defensive Audit Report</h1>
+        <div class="meta">Experience: <strong>Dungeon Forge (Demo)</strong> · Client: Sample Studio · Package: Pre-Launch Audit () · Date: 2026-12-27</div>
+      </div>
+      <div class="score">
+        <div class="num">0/100</div>
+        <div style="font-size:0.78rem;color:#cbd5e1;">HIGH RISK — FIX BEFORE LAUNCH</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b style="color:#f87171;">5</b>Critical</div>
+      <div class="stat"><b style="color:#fb923c;">5</b>High</div>
+      <div class="stat"><b style="color:#facc15;">2</b>Medium</div>
+      <div class="stat"><b style="color:#38bdf8;">3</b>Low</div>
+    </div>
+
+    
+      <div class="finding sev-critical">
+        <div class="f-head">
+          <span class="pill critical">CRITICAL</span>
+          <strong>F-01 · DataStore network call not wrapped in pcall()</strong>
+          <span class="loc">UnsafeDataStore.luau:8</span>
+        </div>
+        <pre><code>local saved = playerData:GetAsync(&quot;user_&quot; .. player.UserId)</code></pre>
+        <p><strong>Risk:</strong> GetAsync, SetAsync, UpdateAsync, or RemoveAsync appears without pcall/xpcall error handling nearby.</p>
+        <p><strong>Impact:</strong> Roblox DataStore outages or throttling throw runtime errors that abort save/load logic and can cause lost player progress.</p>
+        <p><strong>Fix:</strong> Wrap every DataStore call in pcall() with bounded exponential retry logic, and never overwrite player data if the initial load failed.</p>
+      </div>
+
+      <div class="finding sev-critical">
+        <div class="f-head">
+          <span class="pill critical">CRITICAL</span>
+          <strong>F-02 · DataStore network call not wrapped in pcall()</strong>
+          <span class="loc">UnsafeDataStore.luau:18</span>
+        </div>
+        <pre><code>playerData:SetAsync(&quot;user_&quot; .. player.UserId, player.leaderstats.Coins.Value)</code></pre>
+        <p><strong>Risk:</strong> GetAsync, SetAsync, UpdateAsync, or RemoveAsync appears without pcall/xpcall error handling nearby.</p>
+        <p><strong>Impact:</strong> Roblox DataStore outages or throttling throw runtime errors that abort save/load logic and can cause lost player progress.</p>
+        <p><strong>Fix:</strong> Wrap every DataStore call in pcall() with bounded exponential retry logic, and never overwrite player data if the initial load failed.</p>
+      </div>
+
+      <div class="finding sev-critical">
+        <div class="f-head">
+          <span class="pill critical">CRITICAL</span>
+          <strong>F-03 · Hardcoded Discord webhook URL or secret token</strong>
+          <span class="loc">VulnerableShop.luau:8</span>
+        </div>
+        <pre><code>local WEBHOOK_URL = &quot;https://discord.com/api/webhooks/100000000000000000/[REDACTED]&quot;</code></pre>
+        <p><strong>Risk:</strong> A raw webhook URL or API key literal was detected directly inside script source.</p>
+        <p><strong>Impact:</strong> Leaked webhooks can be spammed or abused (risking Discord rate-limit bans), and exposed secrets grant unauthorized access to external services.</p>
+        <p><strong>Fix:</strong> Move secrets out of scripts, use Roblox Secret Store (HttpService:GetSecret) or an authenticated proxy backend, and rotate the exposed credential immediately.</p>
+      </div>
+
+      <div class="finding sev-critical">
+        <div class="f-head">
+          <span class="pill critical">CRITICAL</span>
+          <strong>F-04 · Client-supplied sensitive value trusted in OnServerEvent</strong>
+          <span class="loc">VulnerableShop.luau:10</span>
+        </div>
+        <pre><code>BuyItem.OnServerEvent:Connect(function(player, itemId, price, amount)</code></pre>
+        <p><strong>Risk:</strong> A RemoteEvent handler accepts parameters like price, cost, amount, currency, damage, or reward directly from the client without visible server-side validation. Risky parameter &quot;price&quot; accepted from client.</p>
+        <p><strong>Impact:</strong> An exploiter can fire the RemoteEvent with negative prices, huge currency amounts, or zero-cost items to break the game economy.</p>
+        <p><strong>Fix:</strong> Never trust client prices or rewards. Send only an itemId from the client, look up the real price on the server, and validate typeof(arg) == &quot;string&quot; and finite positive bounds.</p>
+      </div>
+
+      <div class="finding sev-critical">
+        <div class="f-head">
+          <span class="pill critical">CRITICAL</span>
+          <strong>F-05 · ProcessReceipt missing PurchaseId idempotency tracking</strong>
+          <span class="loc">VulnerableShop.luau:17</span>
+        </div>
+        <pre><code>MarketplaceService.ProcessReceipt = function(receiptInfo)</code></pre>
+        <p><strong>Risk:</strong> MarketplaceService.ProcessReceipt handler does not visibly check or record receiptInfo.PurchaseId.</p>
+        <p><strong>Impact:</strong> Roblox can invoke ProcessReceipt multiple times for the same purchase; without PurchaseId deduplication, players can receive duplicate Developer Products or lose paid items.</p>
+        <p><strong>Fix:</strong> Check if receiptInfo.PurchaseId was already processed in DataStore before granting rewards, persist the grant + PurchaseId atomically, and only then return Enum.ProductPurchaseDecision.PurchaseGranted.</p>
+      </div>
+
+      <div class="finding sev-high">
+        <div class="f-head">
+          <span class="pill high">HIGH</span>
+          <strong>F-06 · DataStore script missing game:BindToClose() shutdown save</strong>
+          <span class="loc">UnsafeDataStore.luau:2</span>
+        </div>
+        <pre><code>local DataStoreService = game:GetService(&quot;DataStoreService&quot;)</code></pre>
+        <p><strong>Risk:</strong> This script uses DataStoreService but does not register a game:BindToClose() callback.</p>
+        <p><strong>Impact:</strong> When a server shuts down for an update or crash, PlayerRemoving saves may be cut off mid-flight, causing rollback and data loss.</p>
+        <p><strong>Fix:</strong> Register game:BindToClose() to flush all active player saves safely before the server terminates (respecting the 30-second shutdown budget).</p>
+      </div>
+
+      <div class="finding sev-high">
+        <div class="f-head">
+          <span class="pill high">HIGH</span>
+          <strong>F-07 · SetAsync() used for player state saving</strong>
+          <span class="loc">UnsafeDataStore.luau:18</span>
+        </div>
+        <pre><code>playerData:SetAsync(&quot;user_&quot; .. player.UserId, player.leaderstats.Coins.Value)</code></pre>
+        <p><strong>Risk:</strong> SetAsync blindly overwrites existing saved data without reading the latest stored value first.</p>
+        <p><strong>Impact:</strong> Fast server hops, crashes, or concurrent sessions can overwrite newer purchases or duplicate traded items.</p>
+        <p><strong>Fix:</strong> Use UpdateAsync() with a session lock or version counter (or a battle-tested session-locking pattern) so stale servers cannot overwrite newer data.</p>
+      </div>
+
+      <div class="finding sev-high">
+        <div class="f-head">
+          <span class="pill high">HIGH</span>
+          <strong>F-08 · OnServerEvent missing visible rate limit or cooldown</strong>
+          <span class="loc">VulnerableShop.luau:10</span>
+        </div>
+        <pre><code>BuyItem.OnServerEvent:Connect(function(player, itemId, price, amount)</code></pre>
+        <p><strong>Risk:</strong> A RemoteEvent server listener has no visible per-player cooldown, debounce table, or rate limiter in scope.</p>
+        <p><strong>Impact:</strong> Exploiters can fire the remote hundreds of times per second to trigger race conditions, dupe rewards, or lag the server.</p>
+        <p><strong>Fix:</strong> Track per-player timestamps (e.g., local lastCall = {}; if os.clock() - (lastCall[player] or 0) &lt; 0.25 then return end) and clean up on PlayerRemoving.</p>
+      </div>
+
+      <div class="finding sev-high">
+        <div class="f-head">
+          <span class="pill high">HIGH</span>
+          <strong>F-09 · Expensive hierarchy scan inside per-frame RunService loop</strong>
+          <span class="loc">VulnerableShop.luau:25</span>
+        </div>
+        <pre><code>RunService.Heartbeat:Connect(function()</code></pre>
+        <p><strong>Risk:</strong> GetDescendants() or GetChildren() is called inside RenderStepped, Heartbeat, or Stepped.</p>
+        <p><strong>Impact:</strong> Scanning the workspace every frame allocates tables and causes severe FPS drops, especially on mobile devices.</p>
+        <p><strong>Fix:</strong> Cache references with CollectionService tags or event-driven ChildAdded/ChildRemoved listeners instead of scanning every frame.</p>
+      </div>
+
+      <div class="finding sev-high">
+        <div class="f-head">
+          <span class="pill high">HIGH</span>
+          <strong>F-10 · Server calling InvokeClient() on a RemoteFunction</strong>
+          <span class="loc">VulnerableShop.luau:34</span>
+        </div>
+        <pre><code>return CheckClient:InvokeClient(player)</code></pre>
+        <p><strong>Risk:</strong> Calling RemoteFunction:InvokeClient() from the server allows a malicious or disconnected client to yield indefinitely.</p>
+        <p><strong>Impact:</strong> A single exploiter can permanently freeze server coroutines or leak threads by overriding OnClientInvoke to never return.</p>
+        <p><strong>Fix:</strong> Replace InvokeClient with one-way RemoteEvents (FireClient / FireServer) paired with server-side timeouts and state tracking.</p>
+      </div>
+
+      <div class="finding sev-medium">
+        <div class="f-head">
+          <span class="pill medium">MEDIUM</span>
+          <strong>F-11 · Unthrottled .Touched listener without debounce</strong>
+          <span class="loc">UnsafeDataStore.luau:21</span>
+        </div>
+        <pre><code>workspace.CoinPad.Touched:Connect(function(hit)</code></pre>
+        <p><strong>Risk:</strong> A .Touched event handler has no visible debounce guard in the surrounding lines.</p>
+        <p><strong>Impact:</strong> Character limbs fire .Touched rapidly every physics step, causing duplicate damage, duplicate coin pickups, or server lag.</p>
+        <p><strong>Fix:</strong> Guard .Touched handlers with a per-player or per-model debounce timestamp before applying rewards or damage.</p>
+      </div>
+
+      <div class="finding sev-medium">
+        <div class="f-head">
+          <span class="pill medium">MEDIUM</span>
+          <strong>F-12 · Legacy wait() / spawn() / delay() global used</strong>
+          <span class="loc">VulnerableShop.luau:28</span>
+        </div>
+        <pre><code>wait(0.05)</code></pre>
+        <p><strong>Risk:</strong> Deprecated 30Hz legacy scheduler globals (wait, spawn, delay) throttle unpredictably under load.</p>
+        <p><strong>Impact:</strong> Causes choppy timers, delayed UI/combat feedback, and subtle race conditions during high server load.</p>
+        <p><strong>Fix:</strong> Replace wait(), spawn(), and delay() with task.wait(), task.spawn(), and task.delay().</p>
+      </div>
+
+      <div class="finding sev-low">
+        <div class="f-head">
+          <span class="pill low">LOW</span>
+          <strong>F-13 · Instance.new() called with parent argument</strong>
+          <span class="loc">UnsafeDataStore.luau:9</span>
+        </div>
+        <pre><code>local leaderstats = Instance.new(&quot;Folder&quot;, player)</code></pre>
+        <p><strong>Risk:</strong> Passing a parent as the second argument to Instance.new() replicates and recalculates properties on every subsequent property write.</p>
+        <p><strong>Impact:</strong> Creates unnecessary network replication traffic and physics recalculation when spawning many objects.</p>
+        <p><strong>Fix:</strong> Create the instance with Instance.new(&quot;ClassName&quot;), assign all properties first, and set instance.Parent last.</p>
+      </div>
+
+      <div class="finding sev-low">
+        <div class="f-head">
+          <span class="pill low">LOW</span>
+          <strong>F-14 · Instance.new() called with parent argument</strong>
+          <span class="loc">UnsafeDataStore.luau:12</span>
+        </div>
+        <pre><code>local coins = Instance.new(&quot;IntValue&quot;, leaderstats)</code></pre>
+        <p><strong>Risk:</strong> Passing a parent as the second argument to Instance.new() replicates and recalculates properties on every subsequent property write.</p>
+        <p><strong>Impact:</strong> Creates unnecessary network replication traffic and physics recalculation when spawning many objects.</p>
+        <p><strong>Fix:</strong> Create the instance with Instance.new(&quot;ClassName&quot;), assign all properties first, and set instance.Parent last.</p>
+      </div>
+
+      <div class="finding sev-low">
+        <div class="f-head">
+          <span class="pill low">LOW</span>
+          <strong>F-15 · Instance.new() called with parent argument</strong>
+          <span class="loc">VulnerableShop.luau:13</span>
+        </div>
+        <pre><code>local badge = Instance.new(&quot;BoolValue&quot;, player)</code></pre>
+        <p><strong>Risk:</strong> Passing a parent as the second argument to Instance.new() replicates and recalculates properties on every subsequent property write.</p>
+        <p><strong>Impact:</strong> Creates unnecessary network replication traffic and physics recalculation when spawning many objects.</p>
+        <p><strong>Fix:</strong> Create the instance with Instance.new(&quot;ClassName&quot;), assign all properties first, and set instance.Parent last.</p>
+      </div>
+
+    <footer>ShipShield Studio · Defensive audit prepared for authorized owner · Test all fixes in Studio before publishing live.</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipShield — Pre-Launch Roblox Security, DataStore &amp; Lag Scanner</title>
+  <meta name="description" content="Instant defensive Luau scanner and flat-fee pre-launch audits for Roblox developers. Ship without exploiters, wiped saves, or lag." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav-bar">
+      <a class="brand" href="#">
+        <span class="brand-badge">S</span>
+        <span>ShipShield</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#scanner">Live Scanner</a>
+        <a href="sample-report.html" target="_blank" rel="noopener">Sample Report</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#book">Book Audit</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="#pricing">Get Audited</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill">Live Instant Luau Scanner • Flat-Fee 24–72h Audits</div>
+      <h1>Ship your Roblox game without exploiters, wiped saves, or lag.</h1>
+      <p>
+        Test any Luau script free in 2 seconds with our live defensive scanner, grab the standalone Pro CLI, or book a human Pre-Launch Audit &amp; Fix Sprint before you spend a dollar on ads.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#scanner">Try Live Scanner Free</a>
+        <a class="btn btn-secondary" href="sample-report.html" target="_blank" rel="noopener">View Sample Audit Report</a>
+        <a class="btn btn-secondary" href="#pricing">Packages ($19–$100)</a>
+      </div>
+    </section>
+
+    <section id="scanner" class="section">
+      <div class="section-head">
+        <h2>Live Roblox Luau Security &amp; DataStore Scanner</h2>
+        <p>Runs locally in your browser or CLI — your code stays private. Paste any server script below to get an instant Launch Readiness Score.</p>
+      </div>
+
+      <div class="scanner-shell">
+        <div class="scanner-toolbar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button id="runScanBtn" class="btn btn-primary btn-sm" type="button">Run Instant Scan</button>
+            <button id="loadSampleBtn" class="btn btn-secondary btn-sm" type="button">Load Vulnerable Sample</button>
+            <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
+              Upload .luau Files
+              <input id="fileUpload" type="file" multiple accept=".luau,.lua,.txt" style="display:none;" />
+            </label>
+            <span id="uploadStatus" style="font-size:0.8rem;color:#7dd3fc;"></span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="downloadHtmlBtn" class="btn btn-secondary btn-sm" type="button" disabled>Export HTML Report</button>
+            <button id="downloadReportBtn" class="btn btn-secondary btn-sm" type="button" disabled>Export .md Report</button>
+          </div>
+        </div>
+
+        <div class="scanner-grid">
+          <div>
+            <textarea id="codeInput" class="code-input" spellcheck="false" placeholder="-- Paste your Roblox .luau script here..."></textarea>
+          </div>
+          <div id="scanResults" class="results-pane">
+            <p style="color:#94a3b8;">Click <strong>Run Instant Scan</strong> to inspect your script.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section">
+      <div class="section-head">
+        <h2>Simple, Flat-Fee Pricing</h2>
+        <p>Own the scanner CLI for unlimited local runs, or have us audit and patch your game directly.</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="tier">
+          <div>
+            <div style="font-weight:700;">CLI Pro License</div>
+            <div class="price">$19</div>
+            <div class="turnaround">Instant download • Unlimited projects</div>
+            <ul>
+              <li>Full ShipShield Node CLI</li>
+              <li>Scan entire folders of .luau files</li>
+              <li>Export branded HTML &amp; MD reports</li>
+              <li>100% offline — zero cloud upload</li>
+            </ul>
+          </div>
+          <button class="btn btn-secondary" type="button" data-select-package="CLI Pro License">Get CLI ($19)</button>
+        </div>
+
+        <div class="tier">
+          <div>
+            <div style="font-weight:700;">Quick Check</div>
+            <div class="price">$25</div>
+            <div class="turnaround">24-hour turnaround</div>
+            <ul>
+              <li>1 critical script or RemoteEvent flow</li>
+              <li>Automated + manual defensive review</li>
+              <li>Severity-ranked issues &amp; exact fixes</li>
+              <li>Credited toward $100 Sprint</li>
+            </ul>
+          </div>
+          <button class="btn btn-secondary" type="button" data-select-package="Quick Check">Book Quick Check ($25)</button>
+        </div>
+
+        <div class="tier featured">
+          <span class="badge">Best Value</span>
+          <div>
+            <div style="font-weight:700;">Pre-Launch Audit</div>
+            <div class="price">$50</div>
+            <div class="turnaround">48-hour turnaround</div>
+            <ul>
+              <li>Full Remotes, Economy &amp; DataStores</li>
+              <li>Performance &amp; mobile FPS triage</li>
+              <li>Agency HTML + Markdown report</li>
+              <li>Prioritized Top 5 fix roadmap</li>
+            </ul>
+          </div>
+          <button class="btn btn-primary" type="button" data-select-package="Pre-Launch Audit">Book Full Audit ($50)</button>
+        </div>
+
+        <div class="tier">
+          <div>
+            <div style="font-weight:700;">Launch-Ready Sprint</div>
+            <div class="price">$100</div>
+            <div class="turnaround">3-day delivery</div>
+            <ul>
+              <li>Full Pre-Launch Audit included</li>
+              <li>We patch your top 3 critical bugs</li>
+              <li>Worked on a safe copy of your place</li>
+              <li>Studio re-test verification notes</li>
+            </ul>
+          </div>
+          <button class="btn btn-secondary" type="button" data-select-package="Launch-Ready Sprint">Book Launch Sprint ($100)</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="book" class="section">
+      <div class="section-head">
+        <h2>Reserve Your Slot or Request the CLI</h2>
+        <p>Takes 30 seconds. Defensive reviews only for Roblox experiences you own or are authorized to share.</p>
+      </div>
+
+      <div class="intake-box">
+        <form id="intakeForm" class="form-grid">
+          <div>
+            <label for="intakeName">Your Name / Dev Handle</label>
+            <input id="intakeName" required placeholder="e.g. AlexDev" />
+          </div>
+          <div>
+            <label for="intakeContact">Email or Discord Handle</label>
+            <input id="intakeContact" required placeholder="you@email.com or @alexdev" />
+          </div>
+          <div>
+            <label for="intakeGame">Experience / Game Name</label>
+            <input id="intakeGame" required placeholder="e.g. Dungeon Forge" />
+          </div>
+          <div>
+            <label for="intakePackage">Package</label>
+            <select id="intakePackage">
+              <option value="Pre-Launch Audit">Pre-Launch Audit ($50)</option>
+              <option value="Quick Check">Quick Check ($25)</option>
+              <option value="Launch-Ready Sprint">Launch-Ready Sprint ($100)</option>
+              <option value="CLI Pro License">CLI Pro License ($19)</option>
+            </select>
+          </div>
+          <div class="full-col">
+            <label for="intakeWorry">Biggest concern right now (optional)</label>
+            <textarea id="intakeWorry" class="form-text" rows="3" placeholder="e.g. Worried about shop RemoteEvent exploits, lost DataStores on shutdown, or mobile lag..."></textarea>
+          </div>
+          <div class="full-col">
+            <button class="btn btn-primary" type="submit" style="width:100%;">Request Slot &amp; Get Checkout Link</button>
+          </div>
+        </form>
+        <div id="intakeStatus" class="notice"></div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="section-head">
+        <h2>Security, Privacy &amp; FAQ</h2>
+        <p>Built strictly for authorized Roblox experience owners and studios.</p>
+      </div>
+      <div class="grid-4" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">
+        <div class="tier">
+          <div>
+            <h3 style="margin-bottom:8px;font-size:1rem;">Does my code stay private?</h3>
+            <p style="color:var(--muted);font-size:0.9rem;">Yes. The web scanner runs locally in your browser without sending scripts to external servers, and client audit files are used strictly to deliver your report and never shared or resold.</p>
+          </div>
+        </div>
+        <div class="tier">
+          <div>
+            <h3 style="margin-bottom:8px;font-size:1rem;">Do I need to give live place access?</h3>
+            <p style="color:var(--muted);font-size:0.9rem;">No. A stripped <code>.rbxl</code> copy or exported <code>.luau</code> server scripts is all we need for a complete audit or fix sprint.</p>
+          </div>
+        </div>
+        <div class="tier">
+          <div>
+            <h3 style="margin-bottom:8px;font-size:1rem;">Can I upgrade from $25 to $100?</h3>
+            <p style="color:var(--muted);font-size:0.9rem;">Yes. Any $25 Quick Check or $50 Pre-Launch Audit is 100% credited toward the $100 Launch-Ready Fix Sprint within 7 days.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      ShipShield Studio • Independent Defensive Roblox Tooling &amp; Audit Services • Not affiliated with Roblox Corporation.
+    </div>
+  </footer>
+
+  <script src="scanner-browser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
